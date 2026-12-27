@@ -321,6 +321,38 @@ las expresiones conservan su límite asintótico.
 Esta política afecta al campo adc. No modifica la selección basada
 en ad_c.
 
+## Gráficos de los ajustes
+
+Este ejemplo guarda la distribución acumulada, el gráfico Q-Q y los
+niveles de retorno sin necesitar SQRT-ETmax. En un entorno sin pantalla,
+define `MPLBACKEND=Agg` antes de iniciar Python.
+
+```python
+import matplotlib.pyplot as plt
+import scipy.stats as st
+from hidroModelSelect import HidroModelSelector
+
+selector = HidroModelSelector([45.2, 56.1, 38.9, 78.4, 62.0, 41.5, 92.3, 55.6])
+modelos = {"Gumbel": st.gumbel_r, "Normal": st.norm}
+for nombre, modelo in modelos.items():
+    selector.fit_distribution(nombre, modelo)
+
+opciones = dict(dist_obj=modelos, dist_n=2, order_stats="aicc")
+plt.figure()
+selector.plotCCAcum(path_result="acumulada.png", **opciones)
+plt.close()
+selector.plot_qq(path_result="qq.png", **opciones)
+plt.close()
+selector.plot_return_levels(path_result="retorno.png", **opciones)
+plt.close()
+```
+
+Las claves de `dist_obj` deben coincidir con las etiquetas usadas en
+`fit_distribution`. Con `dist_n=1` se dibuja solo el primer modelo según
+`order_stats`, no necesariamente el elegido por `get_best_dist()`.
+Para ver cada figura en una sesión interactiva, omite `path_result` y
+usa un backend interactivo.
+
 ## Cómo se selecciona el mejor modelo
 
 `get_best_dist(criterion="aicc")` utiliza un único criterio de información
